@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Геоигра: вопросы о планете</title>
+<meta name="description" content="Бесплатная игра-викторина по географии: столицы, природа, Кыргызстан и наука о Земле.">
+<meta name="claude:search" content="Игра-викторина по географии на русском языке. Выберите тему и отвечайте на вопросы на время: есть три жизни, очки, серия правильных ответов и подсказка 50:50.">
+<style>
+:root{--bg:#eef4f3;--card:#fff;--ink:#14283a;--acc:#0c7a7e;--line:#c9dbd9}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1821;--card:#142432;--ink:#e8eef2;--acc:#2aa5a8;--line:#274054}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:24px 16px;text-align:center}
+button{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+button:disabled{cursor:default}.ok{background:#1f8a4c;color:#fff}.no{background:#b33a3a;color:#fff}.main{background:var(--acc);color:#fff}
+.hud{display:flex;justify-content:space-between}.bar{height:8px;background:var(--acc);border-radius:8px;margin:12px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><main id="app"></main>
+<script>
+// каждая строка: вопрос|верный ответ|неверный|неверный|неверный
+const T={
+"🏙️ Столицы":`Столица Франции?|Париж|Лион|Марсель|Ницца
+Столица Японии?|Токио|Киото|Осака|Нагоя
+Столица Австралии?|Канберра|Сидней|Мельбурн|Перт
+Столица Канады?|Оттава|Торонто|Монреаль|Ванкувер
+Столица Бразилии?|Бразилиа|Рио-де-Жанейро|Сан-Паулу|Салвадор
+Столица Турции?|Анкара|Стамбул|Измир|Анталья
+Столица Казахстана?|Астана|Алматы|Шымкент|Караганда
+Столица Египта?|Каир|Александрия|Луксор|Гиза
+Столица Швейцарии?|Берн|Цюрих|Женева|Базель
+Столица Марокко?|Рабат|Касабланка|Марракеш|Фес
+Столица Узбекистана?|Ташкент|Самарканд|Бухара|Хива
+Столица Новой Зеландии?|Веллингтон|Окленд|Крайстчерч|Гамильтон`,
+"⛰️ Природа":`Самый большой океан?|Тихий|Атлантический|Индийский|Южный
+Самая высокая вершина над уровнем моря?|Эверест|Чогори|Эльбрус|Килиманджаро
+Самое глубокое озеро?|Байкал|Танганьика|Иссык-Куль|Виктория
+Крупнейшая жаркая пустыня?|Сахара|Гоби|Калахари|Атакама
+Самый большой остров?|Гренландия|Мадагаскар|Новая Гвинея|Калимантан
+Самая полноводная река?|Амазонка|Нил|Конго|Янцзы
+Самый маленький материк?|Австралия|Антарктида|Южная Америка|Африка
+Где находится Марианская впадина?|В Тихом океане|В Атлантическом|В Индийском|В Южном
+Высшая точка Африки?|Килиманджаро|Кения|Рас-Дашэн|Тубкаль
+Какое море не имеет берегов?|Саргассово|Красное|Коралловое|Аравийское
+Где находится водопад Анхель?|Венесуэла|Бразилия|Замбия|Канада
+Самый холодный материк?|Антарктида|Евразия|Северная Америка|Австралия`,
+"🇰🇬 Кыргызстан":`Высшая точка Кыргызстана?|Пик Победы|Пик Ленина|Хан-Тенгри|Пик Манас
+Крупнейшее озеро страны?|Иссык-Куль|Сон-Куль|Чатыр-Куль|Сары-Челек
+Крупнейшая река страны?|Нарын|Чуй|Талас|Чаткал
+Второй по величине город?|Ош|Джалал-Абад|Каракол|Токмок
+Чем знаменит Арсланбоб?|Ореховыми лесами|Пустыней|Морским портом|Вулканом
+С какой страной НЕ граничит Кыргызстан?|Туркменистан|Китай|Казахстан|Таджикистан
+Главная горная система страны?|Тянь-Шань|Альпы|Урал|Гималаи
+Город у восточной части Иссык-Куля?|Каракол|Нарын|Талас|Баткен`,
+"🧭 Наука о Земле":`Линия, делящая Землю на Северное и Южное полушария?|Экватор|Гринвичский меридиан|Тропик Рака|Полярный круг
+Прибор для определения сторон света?|Компас|Барометр|Термометр|Сейсмограф
+Что измеряет барометр?|Давление|Влажность|Скорость ветра|Высоту волн
+Коралловый остров в виде кольца?|Атолл|Фьорд|Дельта|Архипелаг
+Группа островов — это…|Архипелаг|Атолл|Перешеек|Пролив
+Какой слой Земли жидкий?|Внешнее ядро|Внутреннее ядро|Кора|Литосфера
+За сколько Земля обходит вокруг Солнца?|Около 365 дней|24 часа|27 дней|12 лет
+Кто возглавил первое кругосветное плавание?|Магеллан|Колумб|Кук|Васко да Гама`};
+const app=document.getElementById('app');
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let G=null,timer,best=0;try{best=+localStorage.getItem('geoBest')||0}catch(e){}
+function btn(text,fn,cls){const b=document.createElement('button');b.textContent=text;b.className=cls||'';b.onclick=fn;app.append(b);return b}
+function menu(){clearInterval(timer);G=null;app.innerHTML='<h1>🌍 Геоигра</h1><p>3 жизни · 20 секунд на вопрос<br>Рекорд: <b>'+best+'</b></p>';
+for(const k in T)btn(k,()=>start(T[k].split('\n')));btn('🎲 Всё вместе',()=>start(Object.values(T).join('\n').split('\n')),'main')}
+function prep(line){const p=line.split('|');return{q:p[0],a:p[1],o:mix(p.slice(1))}}
+function start(lines){G={list:mix(lines).map(prep),i:0,score:0,lives:3,streak:0,right:0,half:true};ask()}
+function ask(){clearInterval(timer);if(G.lives<1||G.i>=G.list.length)return end();
+const c=G.list[G.i];let left=20,done=false;
+app.innerHTML='<div class="hud"><span>'+'❤️'.repeat(G.lives)+'</span><span>Вопрос '+(G.i+1)+'/'+G.list.length+'</span><span>⭐ '+G.score+'</span></div><div class="bar"></div><p id="t"></p><h2></h2>';
+app.querySelector('h2').textContent=c.q;const bar=app.querySelector('.bar'),t=app.querySelector('#t');
+const show=()=>{t.textContent='⏱ '+left+' с';bar.style.width=left*5+'%'};show();
+const opts=c.o.map(x=>btn(x,()=>answer(x)));
+const h=btn('💡 Подсказка 50:50',()=>{G.half=false;h.remove();mix(opts.filter(b=>b.textContent!==c.a)).slice(0,2).forEach(b=>{b.disabled=true;b.style.opacity=.3})},'main');if(!G.half)h.remove();
+function answer(x){if(done)return;done=true;clearInterval(timer);h.remove();
+opts.forEach(b=>{b.disabled=true;if(b.textContent===c.a)b.className='ok';else if(b.textContent===x)b.className='no'});
+if(x===c.a){G.right++;G.streak++;const add=10+left+(G.streak>=3?10:0);G.score+=add;t.textContent='Верно! +'+add+(G.streak>=3?' 🔥 серия '+G.streak:'')}
+else{G.lives--;G.streak=0;t.textContent=x===null?'Время вышло!':'Неверно'}
+G.i++;btn('Дальше →',ask,'main')}
+timer=setInterval(()=>{left--;show();if(left<=0)answer(null)},1000)}
+function end(){const rec=G.score>best;if(rec){best=G.score;try{localStorage.setItem('geoBest',best)}catch(e){}}
+app.innerHTML='<h1>'+(G.lives>0?'🏆 Победа!':'Игра окончена')+'</h1><p>Очки: <b>'+G.score+'</b><br>Верных ответов: '+G.right+' из '+G.list.length+(rec?'<br>🎉 Новый рекорд!':'')+'</p>';G=null;btn('Играть снова',menu,'main')}
+const hot=window.claude?.hot;
+function boot(d){if(d&&d.G){G=d.G;ask()}else menu()}
+hot?.snapshot?.(()=>({G}));
+hot?.ready?hot.ready(boot):boot(hot?.data)
+</script>
+</body>
+</html>
